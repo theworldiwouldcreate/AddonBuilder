@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>AutoAddon — Paste Links, Get Stremio Add-on</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>AutoAddon</h1>
+      <p>Paste Movie & Episode URLs → Auto-Host on Cloudflare</p>
+    </div>
+    <span id="cfStatusBadge" class="badge">Checking CF...</span>
+  </header>
+
+  <main class="container">
+    <details id="cfSetupBox" class="card">
+      <summary>Cloudflare API Setup (Paste Token Once)</summary>
+      <div class="grid" style="margin-top:10px;">
+        <input id="cfAccountId" type="text" value="338ae6c4da920f755c1846a2faa0805b" placeholder="Cloudflare Account ID" />
+        <input id="cfApiToken" type="password" placeholder="Cloudflare API Token (cfut_...)" />
+      </div>
+    </details>
+
+    <section class="card accent">
+      <h2>1. Paste Website Links</h2>
+      <p class="hint">Play a movie and an episode on the site in your phone browser, then paste both page URLs below.</p>
+
+      <div class="grid">
+        <label>Add-on Name (Shown in Stremio & Nuvio)
+          <input id="addonName" type="text" value="My Custom Streams" />
+        </label>
+
+        <label>Movie Page URL (from browser address bar)
+          <input id="moviePageUrl" type="url" placeholder="https://example.com/watch/inception-2010" />
+        </label>
+
+        <label>TV Episode Page URL (from browser address bar)
+          <input id="episodePageUrl" type="url" placeholder="https://example.com/watch/breaking-bad-s01e01" />
+        </label>
+
+        <details class="sub-details">
+          <summary>Optional: Paste XHR/API URL (if site loads stream via API)</summary>
+          <input id="customApiUrl" type="url" placeholder="https://example.com/api/source?id=..." style="margin-top:8px;" />
+        </details>
+
+        <button id="btnDeploy" class="btn primary">Auto-Build & Host on Cloudflare</button>
+      </div>
+
+      <div id="deployStatus" class="status hidden"></div>
+    </section>
+
+    <section id="resultCard" class="card highlight hidden">
+      <h2>2. Your Live Cloudflare Add-on</h2>
+      <p class="hint">Paste this link into <strong>Stremio</strong> or <strong>Nuvio</strong>.</p>
+
+      <div class="url-box" id="manifestUrlBox"></div>
+
+      <div class="row">
+        <button id="btnCopyManifest" class="btn primary">Copy Add-on Link</button>
+        <a id="btnOpenStremio" class="btn secondary" href="#">Install in Stremio</a>
+      </div>
+    </section>
+
+    <section id="repairCard" class="card hidden">
+      <h2>3. Fix a Site (0 Results or Playback Error)</h2>
+      <p class="hint">If a title returned 0 streams or failed to play in Stremio/Nuvio, type that title below to auto-repair the rule.</p>
+
+      <div class="grid">
+        <label>Select Hosted Site
+          <select id="repairSiteSelect"></select>
+        </label>
+
+        <div class="row">
+          <label>Failing Movie/Show Name or IMDb ID
+            <input id="repairTitle" type="text" placeholder="e.g. Interstellar or tt0816692" />
+          </label>
+          <label>Type
+            <select id="repairType">
+              <option value="movie">Movie</option>
+              <option value="series">TV Series</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="repairEpisodeRow" class="row hidden">
+          <label>Season
+            <input id="repairSeason" type="number" value="1" min="1" />
+          </label>
+          <label>Episode
+            <input id="repairEpisode" type="number" value="1" min="1" />
+          </label>
+        </div>
+
+        <label style="flex-direction:row;align-items:center;gap:8px;color:#eef2ff;">
+          <input id="repairWorkerProxy" type="checkbox" style="width:auto;" />
+          <span>Enable Cloudflare Stream Proxy (fixes video playback errors in Nuvio / TV)</span>
+        </label>
+
+        <button id="btnRepair" class="btn secondary">Diagnose & Auto-Fix Site</button>
+      </div>
+
+      <div id="repairStatus" class="status hidden"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>Hosted Sites (<span id="siteCount">0</span>)</h2>
+        <div class="row compact">
+          <button id="btnDownloadJson" class="btn small">Download JSON</button>
+          <label class="btn small">
+            Upload JSON
+            <input id="fileUploadJson" type="file" accept=".json,application/json" hidden />
+          </label>
+        </div>
+      </div>
+      <div id="siteList" class="provider-list"></div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
